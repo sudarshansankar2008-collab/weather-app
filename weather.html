@@ -1,0 +1,160 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Weather App</title>
+
+  <!-- Weather Icons CSS -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/weather-icons/2.0.10/css/weather-icons.min.css">
+
+  <style>
+    :root {
+      --bg-default: url('https://images.unsplash.com/photo-1527766833261-b09c3163a791?auto=format&fit=crop&w=1350&q=80');
+      --bg-clear: url('https://images.unsplash.com/photo-1506748686214-e9df14d4d9d0?auto=format&fit=crop&w=1350&q=80');
+      --bg-clouds: url('https://images.unsplash.com/photo-1501594907352-04cda38ebc29?auto=format&fit=crop&w=1350&q=80');
+      --bg-rain: url('https://images.unsplash.com/photo-1502086223501-7ea6ecd79368?auto=format&fit=crop&w=1350&q=80');
+      --bg-snow: url('https://images.unsplash.com/photo-1608889175115-d718d336f06b?auto=format&fit=crop&w=1350&q=80');
+      --bg-thunderstorm: url('https://images.unsplash.com/photo-1504384308090-c894fdcc538d?auto=format&fit=crop&w=1350&q=80');
+    }
+
+    body {
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      margin: 0;
+      padding: 0;
+      background-image: var(--bg-default);
+      background-size: cover;
+      background-position: center;
+      background-repeat: no-repeat;
+      color: #fff;
+      text-align: center;
+      transition: background-image 1s ease-in-out;
+    }
+
+    .container {
+      background-color: rgba(0, 0, 0, 0.5);
+      margin: 50px auto;
+      padding: 30px;
+      border-radius: 15px;
+      max-width: 400px;
+    }
+
+    input {
+      padding: 10px;
+      width: 70%;
+      font-size: 1rem;
+      border: none;
+      border-radius: 5px;
+      margin-bottom: 15px;
+    }
+
+    button {
+      padding: 10px 15px;
+      font-size: 1rem;
+      border: none;
+      border-radius: 5px;
+      background-color: #00aaff;
+      color: white;
+      cursor: pointer;
+    }
+
+    #weather-icon {
+      font-size: 64px;
+      margin: 20px 0;
+    }
+
+    @media (max-width: 480px) {
+      .container {
+        width: 90%;
+        padding: 20px;
+      }
+
+      input {
+        width: 100%;
+        margin-bottom: 10px;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <div class="container">
+    <h1>🌤️ Weather App</h1>
+    <input type="text" id="cityInput" placeholder="Enter city name" />
+    <button onclick="getWeather()">Get Weather</button>
+
+    <div id="weather">
+      <div id="weather-icon"></div>
+      <h2 id="location"></h2>
+      <p id="temp"></p>
+      <p id="desc"></p>
+      <p id="feels"></p>
+      <p id="humidity"></p>
+      <p id="wind"></p>
+    </div>
+  </div>
+
+  <script>
+    const apiKey = "5d1a5fb5ed84a658b0bd75c520dae273";
+
+    function getWeather() {
+      const city = document.getElementById("cityInput").value;
+      const url = `https://api.openweathermap.org/data/2.5/weather?q=${city}&appid=${apiKey}&units=metric`;
+
+      fetch(url)
+        .then((response) => {
+          if (!response.ok) {
+            throw new Error("City not found");
+          }
+          return response.json();
+        })
+        .then((data) => {
+          updateWeather(data);
+        })
+        .catch((error) => {
+          alert(error.message);
+        });
+    }
+
+    function updateWeather(data) {
+      document.getElementById("location").textContent = `${data.name}, ${data.sys.country}`;
+      document.getElementById("temp").textContent = `🌡️ Temperature: ${data.main.temp}°C`;
+      document.getElementById("desc").textContent = `🌥️ Condition: ${data.weather[0].description}`;
+      document.getElementById("feels").textContent = `🤔 Feels Like: ${data.main.feels_like}°C`;
+      document.getElementById("humidity").textContent = `💧 Humidity: ${data.main.humidity}%`;
+      document.getElementById("wind").textContent = `🌬️ Wind: ${data.wind.speed} m/s`;
+
+      updateIcon(data.weather[0].main);
+      updateBackground(data.weather[0].main);
+    }
+
+    function updateIcon(condition) {
+      const icon = document.getElementById("weather-icon");
+      let iconClass = "wi wi-day-sunny";
+
+      const lower = condition.toLowerCase();
+      if (lower.includes("cloud")) iconClass = "wi wi-cloudy";
+      else if (lower.includes("rain")) iconClass = "wi wi-rain";
+      else if (lower.includes("snow")) iconClass = "wi wi-snow";
+      else if (lower.includes("storm")) iconClass = "wi wi-thunderstorm";
+      else if (lower.includes("mist") || lower.includes("fog")) iconClass = "wi wi-fog";
+      else if (lower.includes("clear")) iconClass = "wi wi-day-sunny";
+
+      icon.innerHTML = `<i class="${iconClass}"></i>`;
+    }
+
+    function updateBackground(condition) {
+      let bg;
+      const lower = condition.toLowerCase();
+      if (lower.includes("cloud")) bg = "var(--bg-clouds)";
+      else if (lower.includes("rain")) bg = "var(--bg-rain)";
+      else if (lower.includes("snow")) bg = "var(--bg-snow)";
+      else if (lower.includes("storm")) bg = "var(--bg-thunderstorm)";
+      else if (lower.includes("clear")) bg = "var(--bg-clear)";
+      else bg = "var(--bg-default)";
+      document.body.style.backgroundImage = bg;
+    }
+  </script>
+
+</body>
+</html>
